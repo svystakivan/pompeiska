@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263b32">
+<title>Помпейська дев'ятниця</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f1e9;--card:#fffdf8;--ink:#24352d;--muted:#758078;--green:#355b49;--gold:#b58b45;--line:#e7e0d2;--red:#a45b52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(145deg,#20392f,#456b55);color:#fff;padding:26px 18px 24px;border-radius:0 0 24px 24px}
+.top{max-width:760px;margin:auto}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;opacity:.78}
+h1{font-family:Georgia,serif;font-weight:500;font-size:28px;line-height:1.15;margin:7px 0}
+header p{margin:7px 0 0;color:#e3e9e1;font-size:14px}
+main{max-width:760px;margin:16px auto;padding:0 14px 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-2px}
+.stat,.panel,.novena{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat strong{display:block;font-size:25px;color:var(--green);font-weight:700}
+.stat span{font-size:11px;color:var(--muted);line-height:1.2;display:block}
+.panel{margin-top:12px}
+h2{font:500 20px Georgia,serif;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 6px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:var(--ink);font:inherit;outline:none}
+textarea{min-height:66px;resize:vertical}
+button{border:0;border-radius:11px;padding:11px 14px;font:600 14px system-ui;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:12px}
+.secondary{background:#edf1eb;color:var(--green)}
+.danger{background:#f7ece9;color:var(--red)}
+.small{padding:7px 10px;font-size:12px}
+.progress{height:9px;background:#e9e5da;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress>div{height:100%;background:var(--gold);width:0%;transition:width .2s}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#edf1eb;color:var(--green);white-space:nowrap}
+.daygrid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:12px 0}
+.day{aspect-ratio:1;border-radius:8px;background:#f0ede5;color:#7c8179;font-size:12px;padding:0}
+.day.done{background:var(--green);color:white}
+.day.today{outline:2px solid var(--gold);outline-offset:1px}
+.day:disabled{opacity:.4}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.novena{margin-top:12px}
+.novena h3{font:500 18px Georgia,serif}
+.novena .meta{font-size:12px;color:var(--muted);margin-top:3px}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(min-width:600px){header{padding:34px 24px}.stats{gap:12px}.stat{padding:17px}.daygrid{grid-template-columns:repeat(9,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="eyebrow">Особистий молитовний щоденник</div>
+<h1>Помпейська дев'ятниця</h1>
+<p>54 дні молитви • прохання та подяка • пам'ять про кожен намір</p>
+</div></header>
+<main>
+<section class="stats">
+ <div class="stat"><strong id="countDone">0</strong><span>Повністю відмолено</span></div>
+ <div class="stat"><strong id="countActive">0</strong><span>Розпочато, триває</span></div>
+ <div class="stat"><strong id="countInterrupted">0</strong><span>Не завершено</span></div>
+</section>
+<section class="panel">
+<h2>Розпочати дев'ятницю</h2>
+<label for="intent">За кого або в якому намірі молюся</label>
+<input id="intent" maxlength="100" placeholder="Наприклад: за здоров'я рідних">
+<label for="start">Дата початку</label>
+<input id="start" type="date">
+<label for="note">Нотатка (необов'язково)</label>
+<textarea id="note" placeholder="Додаткові думки чи обставини..."></textarea>
+<button class="primary" id="add">＋ Додати дев'ятницю</button>
+</section>
+<section id="activeArea"></section>
+<section class="panel">
+<div class="row"><h2 style="margin:0">Історія дев'ятниць</h2><span class="pill">Усі записи</span></div>
+<div id="history"></div>
+</section>
+<section class="panel"><h2>Резервна копія</h2><div class="actions"><button class="secondary" id="exp">Експорт</button><button class="secondary" id="imp">Імпорт</button></div></section>
+<footer>Дані зберігаються на цьому пристрої. Експортуйте резервну копію перед видаленням застосунку чи очищенням даних.</footer>
+</main>
+<script>
+const KEY='pompeian_novena_tracker_v1';
+let items=load();
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function dateISO(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function addDays(s,n){let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dateISO(d)}
+function fmt(s){if(!s)return '—';return new Date(s+'T12:00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})}
+function status(x){if(x.done.length===54)return 'done';if(x.closed)return 'interrupted';return 'active'}
+function statusName(x){return ({done:'Завершено',active:'Триває',interrupted:'Не завершено'})[status(x)]}
+function phase(n){return n<=27?'Прохальна частина':'Подячна частина'}
+function create(){
+ const intent=$('intent').value.trim();const start=$('start').value;
+ if(!intent){alert('Вкажіть намір дев’ятниці.');$('intent').focus();return}
+ if(!start){alert('Оберіть дату початку.');return}
+ items.unshift({id:Date.now().toString(),intent,start,note:$('note').value.trim(),done:[],closed:false,created:new Date().toISOString()});
+ $('intent').value='';$('note').value='';save();
+}
+function toggle(id,day){
+ const x=items.find(v=>v.id===id);if(!x||x.closed)return;
+ const n=x.done.indexOf(day);if(n>=0)x.done.splice(n,1);else x.done.push(day);
+ x.done.sort((a,b)=>a-b);if(x.done.length===54)x.closed=false;save();
+}
+function closeItem(id){
+ const x=items.find(v=>v.id===id);if(!x)return;
+ if(!confirm('Позначити цю дев’ятницю як розпочату, але не завершену? Її дні збережуться.'))return;
+ x.closed=true;save();
+}
+function reopen(id){const x=items.find(v=>v.id===id);if(x){x.closed=false;save()}}
+function removeItem(id){if(!confirm('Видалити цей запис і всі його відмітки?'))return;items=items.filter(x=>x.id!==id);save()}
+function exportData(){
+ const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pompejska-deviatnytsia-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importData(){
+ const inp=document.createElement('input');inp.type='file';inp.accept='application/json';
+ inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data))throw 0;if(!confirm('Імпортувати резервну копію? Поточний список буде замінено.'))return;items=data;save()}catch(e){alert('Не вдалося прочитати файл резервної копії.')}};r.readAsText(f)};inp.click();
+}
+function card(x,history=false){
+ const st=status(x),pct=Math.round(x.done.length/54*100),end=addDays(x.start,53);
+ let html=`<article class="novena">
+ <div class="row"><h3>${esc(x.intent)}</h3><span class="pill">${statusName(x)}</span></div>
+ <div class="meta">Початок: ${fmt(x.start)} · Завершення за планом: ${fmt(end)}</div>
+ ${x.note?`<p class="muted">${esc(x.note)}</p>`:''}
+ <div class="row" style="margin-top:12px"><strong>${x.done.length} із 54 днів</strong><span class="muted">${pct}%</span></div>
+ <div class="progress"><div style="width:${pct}%"></div></div>`;
+ if(!history && st!=='interrupted'){
+  html+=`<div class="row"><h3>Відмітити молитву</h3><span class="muted">${phase(Math.min(54,Math.max(1,daysSince(x.start)+1)))}</span></div>
+  <div class="daygrid">`;
+  for(let d=1;d<=54;d++)html+=`<button class="day ${x.done.includes(d)?'done':''} ${d===daysSince(x.start)+1?'today':''}" data-id="${x.id}" data-day="${d}" aria-label="День ${d}" title="День ${d}">${d}</button>`;
+  html+=`</div><div class="muted">Дні 1–27 — прохальна частина. Дні 28–54 — подячна частина. Натисніть на номер дня, щоб змінити відмітку.</div>`;
+ }
+ html+=`<div class="actions">`;
+ if(st==='active')html+=`<button class="secondary small" data-close="${x.id}">Позначити як незавершену</button>`;
+ if(st==='interrupted')html+=`<button class="secondary small" data-reopen="${x.id}">Продовжити відстеження</button>`;
+ html+=`<button class="danger small" data-remove="${x.id}">Видалити</button></div></article>`;
+ return html;
+}
+function daysSince(s){let a=new Date(s+'T12:00:00'),b=new Date();b.setHours(12,0,0,0);return Math.floor((b-a)/86400000)+1}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('countDone').textContent=items.filter(x=>status(x)==='done').length;
+ $('countActive').textContent=items.filter(x=>status(x)==='active').length;
+ $('countInterrupted').textContent=items.filter(x=>status(x)==='interrupted').length;
+ const active=items.filter(x=>status(x)!=='interrupted'&&status(x)!=='done');
+ $('activeArea').innerHTML=active.length?`<section class="panel"><h2>Мої дев'ятниці</h2>${active.map(x=>card(x)).join('')}</section>`:'';
+ const hist=items.filter(x=>status(x)==='interrupted'||status(x)==='done');
+ $('history').innerHTML=hist.length?hist.map(x=>card(x,true)).join(''):'<p class="muted">Поки що завершених або позначених як незавершені дев’ятниць немає.</p>';
+ document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>toggle(b.dataset.id,Number(b.dataset.day)));
+ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeItem(b.dataset.close));
+ document.querySelectorAll('[data-reopen]').forEach(b=>b.onclick=()=>reopen(b.dataset.reopen));
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeItem(b.dataset.remove));
+}
+$('add').onclick=create;$('exp').onclick=exportData;$('imp').onclick=importData;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('start').value=dateISO(new Date());
+render();
+</script>
+</body></html>
