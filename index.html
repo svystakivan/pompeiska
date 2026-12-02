@@ -13,10 +13,11 @@
 :root{--bg:#f4f1e9;--card:#fffdf8;--ink:#24352d;--muted:#758078;--green:#355b49;--gold:#b58b45;--line:#e7e0d2;--red:#a45b52}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:linear-gradient(145deg,#20392f,#456b55);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 24px 24px}
+header{background:linear-gradient(145deg,#20392f,#456b55);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 18px 20px;border-radius:0 0 24px 24px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top{max-width:760px;margin:auto}
 .eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;opacity:.78}
-h1{font-family:Georgia,serif;font-weight:500;font-size:28px;line-height:1.15;margin:7px 0 0}
+h1{font-family:Georgia,serif;font-weight:500;font-size:24px;line-height:1.15;margin:7px 0 0;text-transform:uppercase;letter-spacing:.06em}
 main{max-width:760px;margin:16px auto;padding:0 14px 40px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .stat,.panel,.novena{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -33,7 +34,7 @@ button{border:0;border-radius:11px;padding:11px 14px;font:600 14px system-ui;cur
 .secondary{background:#edf1eb;color:var(--green)}
 .danger{background:#f7ece9;color:var(--red)}
 .small{padding:7px 10px;font-size:12px}
-.plus{width:36px;height:36px;border-radius:50%;padding:0;background:var(--gold);color:#fff;font-size:24px;line-height:1;flex:none}
+.plus{width:42px;height:42px;border-radius:50%;padding:0;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:26px;line-height:1;flex:none}
 .progress{height:9px;background:#e9e5da;border-radius:20px;overflow:hidden;margin:9px 0}
 .progress>div{height:100%;background:var(--gold);transition:width .2s}
 .muted{color:var(--muted);font-size:13px}
@@ -49,7 +50,8 @@ button{border:0;border-radius:11px;padding:11px 14px;font:600 14px system-ui;cur
 .head{cursor:pointer}
 .intent{margin:6px 0 0;font-size:15px}
 .meta{font-size:12px;color:var(--muted);margin-top:3px}
-.chev{display:inline-block;transition:transform .15s;color:var(--muted);margin-right:6px}
+.chev{display:inline-block;transition:transform .15s;color:var(--gold);margin-right:7px;font-size:15px}
+.daypill{background:#f6ecd8;color:#7a5a1f;font-weight:600;font-size:12px}
 .collapsed .chev{transform:rotate(-90deg)}
 .empty{text-align:center;color:var(--muted);padding:18px 8px}
 details.archive{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
@@ -69,10 +71,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 </style>
 </head>
 <body>
-<header><div class="top">
-<div class="eyebrow">Особистий молитовний щоденник</div>
-<h1>Мої дев'ятниці</h1>
-</div></header>
+<header><div class="top"><div class="hrow">
+<div><div class="eyebrow">Особистий молитовний щоденник</div>
+<h1>Мої дев'ятниці</h1></div>
+<button class="plus" id="addBtn" aria-label="Додати дев'ятницю">+</button>
+</div></div></header>
 <main>
 <section class="stats">
  <div class="stat"><strong id="countDone">0</strong><span>Повністю відмолено</span></div>
@@ -81,7 +84,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 </section>
 
 <section class="panel">
- <div class="row" style="margin-bottom:12px"><h2>Актуальні</h2><button class="plus" id="addBtn" aria-label="Додати дев'ятницю">+</button></div>
+ <h2 style="margin-bottom:12px">Актуальні</h2>
  <div id="activeArea"></div>
 </section>
 
@@ -91,10 +94,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 </details>
 
 <div class="actions" style="justify-content:center;margin-top:16px">
+ <button class="secondary small" id="syncBtn">☁ Синхронізація</button>
  <button class="secondary small" id="exp">Експорт копії</button>
  <button class="secondary small" id="imp">Імпорт копії</button>
 </div>
-<footer>Дані зберігаються на цьому пристрої. Робіть експорт перед видаленням застосунку чи очищенням даних.</footer>
+<footer><div id="syncStatus">Синхронізацію не налаштовано</div>Без синхронізації дані зберігаються лише на цьому пристрої — робіть експорт перед видаленням застосунку.</footer>
 </main>
 
 <div class="overlay hidden" id="overlay"></div>
@@ -119,8 +123,39 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
  <button class="primary" id="saveBtn">Додати</button>
 </div>
 
+<div class="sheet hidden" id="syncSheet" role="dialog" aria-modal="true">
+ <div class="row"><h2>Синхронізація</h2><button class="secondary small" id="closeSync">Закрити</button></div>
+ <p class="muted">Увійдіть на всіх пристроях однією поштою й паролем — прогрес буде спільним. Дані зберігаються у вашому власному Firebase-проєкті.</p>
+ <div id="syncSetup">
+  <label for="cfgCode">Код налаштування з іншого пристрою (необов'язково)</label>
+  <input id="cfgCode" placeholder="Вставте код, щоб заповнити поля нижче" autocomplete="off">
+  <label for="apiKey">Firebase API key</label>
+  <input id="apiKey" autocomplete="off" autocapitalize="off">
+  <label for="projectId">Firebase Project ID</label>
+  <input id="projectId" autocomplete="off" autocapitalize="off">
+  <label for="email">Пошта</label>
+  <input id="email" type="email" autocomplete="username" autocapitalize="off">
+  <label for="password">Пароль (від 6 символів)</label>
+  <input id="password" type="password" autocomplete="current-password">
+  <div class="muted" id="syncErr" style="color:var(--red);margin-top:8px"></div>
+  <button class="primary" id="signIn">Увійти</button>
+  <button class="secondary" id="signUp" style="width:100%;margin-top:8px">Створити акаунт (перший раз)</button>
+ </div>
+ <div id="syncConnected" class="hidden">
+  <p>Підключено: <strong id="connEmail"></strong></p>
+  <p class="muted" id="syncStatus2"></p>
+  <div class="actions">
+   <button class="primary small" style="width:auto;margin:0" id="syncNow">Синхронізувати зараз</button>
+   <button class="secondary small" id="copyCode">Скопіювати код налаштування</button>
+   <button class="danger small" id="signOut">Вийти</button>
+  </div>
+ </div>
+</div>
+
 <script>
-const KEY='novena_tracker_v2',OLD='pompeian_novena_tracker_v1';
+const KEY='novena_tracker_v2',OLD='pompeian_novena_tracker_v1',UIKEY='novena_ui_v1',SYNC_KEY='novena_sync_v1';
+/* За бажання впишіть сюди дані Firebase один раз — тоді на інших пристроях потрібні лише пошта й пароль */
+const DEFAULT_CFG={apiKey:'',projectId:''};
 const PRESETS={
  pompeian:{name:"Помпейська дев'ятниця",days:54},
  classic:{name:"Дев'ятниця",days:9},
@@ -132,6 +167,7 @@ function dateISO(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDa
 function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dateISO(d)}
 function fmt(s){return s?new Date(s+'T12:00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'}):'—'}
 function dayNo(s){const a=new Date(s+'T12:00:00'),b=new Date();b.setHours(12,0,0,0);return Math.round((b-a)/86400000)+1}
+function fmtShort(s){return new Date(s+'T12:00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'short'})}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function norm(x){
@@ -143,20 +179,26 @@ function norm(x){
   title:x.title||(legacy?PRESETS.pompeian.name:"Дев'ятниця"),
   days,intent:x.intent||'',start:x.start||dateISO(new Date()),note:x.note||'',
   done:(Array.isArray(x.done)?x.done:[]).map(Number).filter(n=>n>=1&&n<=days).sort((a,b)=>a-b),
-  closed:!!x.closed,created:x.created||new Date().toISOString()
+  closed:!!x.closed,created:x.created||new Date().toISOString(),
+  deleted:!!x.deleted,updated:Number(x.updated)||Date.parse(x.created)||Date.now()
  };
 }
 function load(){
  try{
-  let raw=localStorage.getItem(KEY);
-  if(raw===null)raw=localStorage.getItem(OLD);
-  const a=JSON.parse(raw||'[]');
-  return Array.isArray(a)?a.map(norm):[];
+  let raw=localStorage.getItem(KEY),fromOld=false;
+  if(raw===null){raw=localStorage.getItem(OLD);fromOld=raw!==null}
+  const a=JSON.parse(raw||'[]'),r=Array.isArray(a)?a.map(norm):[];
+  if(fromOld)localStorage.setItem(KEY,JSON.stringify(r));
+  return r;
  }catch(e){return[]}
 }
 let items=load();
 let collapsed=new Set(),editingId=null,preset='pompeian';
-function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+try{collapsed=new Set(JSON.parse(localStorage.getItem(UIKEY)||'[]'))}catch(e){}
+const live=()=>items.filter(x=>!x.deleted);
+const touch=x=>{x.updated=Date.now()};
+function persist(){localStorage.setItem(KEY,JSON.stringify(items))}
+function save(){persist();render();scheduleSync()}
 
 function status(x){return x.done.length>=x.days?'done':x.closed?'interrupted':'active'}
 function statusName(x){return{done:'Завершено',active:'Триває',interrupted:'Не завершено'}[status(x)]}
@@ -171,11 +213,11 @@ function card(x,archived){
  const isCol=collapsed.has(x.id)&&!archived;
  let h=`<article class="novena ${isCol?'collapsed':''}">
  <div class="row head" ${archived?'':`data-fold="${x.id}"`}>
-  <h3>${archived?'':'<span class="chev">▾</span>'}${esc(x.title)}</h3><span class="pill">${statusName(x)}</span></div>
+  <h3>${archived?'':'<span class="chev">▾</span>'}${esc(x.title)}</h3>${archived?`<span class="pill">${statusName(x)}</span>`:`<span class="pill daypill">${today<1?'Старт '+fmtShort(x.start):today>x.days?'Термін минув':'День '+today+' з '+x.days}</span>`}</div>
  ${x.intent?`<p class="intent">${esc(x.intent)}</p>`:''}
  <div class="meta">${fmt(x.start)} — ${fmt(end)} · ${x.days} дн.</div>
  ${x.note?`<p class="muted" style="margin:6px 0 0">${esc(x.note)}</p>`:''}
- <div class="row" style="margin-top:10px"><strong>${x.done.length} із ${x.days} днів</strong><span class="muted">${pct}%</span></div>
+ <div class="row" style="margin-top:10px"><strong>${x.done.length} із ${x.days} відмічено</strong><span class="muted">${pct}%</span></div>
  <div class="progress"><div style="width:${pct}%"></div></div>`;
  if(!archived&&!isCol){
   const ph=inRange?phase(x,today):'';
@@ -202,13 +244,13 @@ function card(x,archived){
 }
 
 function render(){
- const by=s=>items.filter(x=>status(x)===s);
+ const by=s=>live().filter(x=>status(x)===s);
  $('countDone').textContent=by('done').length;
  $('countActive').textContent=by('active').length;
  $('countInterrupted').textContent=by('interrupted').length;
  const act=by('active');
  $('activeArea').innerHTML=act.length?act.map(x=>card(x,false)).join(''):'<div class="empty">Немає актуальних дев\'ятниць.<br>Натисніть «+», щоб розпочати.</div>';
- const arch=items.filter(x=>status(x)!=='active');
+ const arch=live().filter(x=>status(x)!=='active');
  $('archiveCount').textContent=arch.length;
  $('history').innerHTML=arch.length?arch.map(x=>card(x,true)).join(''):'<p class="empty">Поки що порожньо.</p>';
 }
@@ -220,24 +262,24 @@ document.addEventListener('click',e=>{
  if(g('day')){toggle(g('id'),Number(g('day')))}
  else if(g('today')){const x=find(g('today'));if(x)toggle(x.id,dayNo(x.start))}
  else if(g('close')){closeItem(g('close'))}
- else if(g('reopen')){const x=find(g('reopen'));if(x){x.closed=false;save()}}
+ else if(g('reopen')){const x=find(g('reopen'));if(x){x.closed=false;touch(x);save()}}
  else if(g('remove')){removeItem(g('remove'))}
  else if(g('edit')){openSheet(g('edit'))}
- else if(g('fold')&&!e.target.closest('button')){const id=g('fold');collapsed.has(id)?collapsed.delete(id):collapsed.add(id);render()}
+ else if(g('fold')&&!e.target.closest('button')){const id=g('fold');collapsed.has(id)?collapsed.delete(id):collapsed.add(id);localStorage.setItem(UIKEY,JSON.stringify([...collapsed]));render()}
 });
 function find(id){return items.find(v=>v.id===id)}
 function toggle(id,day){
  const x=find(id);if(!x||x.closed)return;
  const n=x.done.indexOf(day);n>=0?x.done.splice(n,1):x.done.push(day);
- x.done.sort((a,b)=>a-b);save();
+ x.done.sort((a,b)=>a-b);touch(x);save();
 }
 function closeItem(id){
  if(!confirm('Позначити цю дев’ятницю як розпочату, але не завершену? Відмітки збережуться.'))return;
- const x=find(id);if(x){x.closed=true;save()}
+ const x=find(id);if(x){x.closed=true;touch(x);save()}
 }
 function removeItem(id){
  if(!confirm('Видалити цей запис і всі його відмітки?'))return;
- items=items.filter(x=>x.id!==id);save();
+ const x=find(id);if(x){Object.assign(x,{deleted:true,title:'',intent:'',note:'',done:[]});touch(x)}save();
 }
 
 /* форма */
@@ -256,7 +298,7 @@ function openSheet(id){
  else{setPreset('pompeian',true);$('start').value=dateISO(new Date());$('intent').value='';$('note').value=''}
  $('overlay').classList.remove('hidden');$('sheet').classList.remove('hidden');
 }
-function closeSheet(){$('overlay').classList.add('hidden');$('sheet').classList.add('hidden')}
+function closeSheet(){['overlay','sheet','syncSheet'].forEach(i=>$(i).classList.add('hidden'))}
 function submit(){
  const intent=$('intent').value.trim(),start=$('start').value,days=parseInt($('days').value,10);
  if(!days||days<1||days>365){alert('Тривалість має бути від 1 до 365 днів.');$('days').focus();return}
@@ -266,9 +308,9 @@ function submit(){
  if(editingId){
   const x=find(editingId);
   Object.assign(x,{preset,title,days,start,intent,note:$('note').value.trim()});
-  x.done=x.done.filter(n=>n<=days);
+  x.done=x.done.filter(n=>n<=days);touch(x);
  }else{
-  items.unshift(norm({id:Date.now().toString(),preset,title,days,start,intent,note:$('note').value.trim(),done:[],closed:false}));
+  items.unshift(norm({id:Date.now().toString(),preset,title,days,start,intent,note:$('note').value.trim(),done:[],closed:false,updated:Date.now()}));
  }
  closeSheet();save();
 }
@@ -279,7 +321,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 /* резервна копія */
 function exportData(){
- const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify(live(),null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='deviatnytsi-backup.json';a.click();URL.revokeObjectURL(a.href);
 }
 function importData(){
@@ -288,14 +330,111 @@ function importData(){
   r.onload=()=>{try{
    const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;
    if(!confirm('Імпортувати резервну копію? Поточний список буде замінено.'))return;
-   items=d.map(norm);save();
+   const imp=d.map(norm),ids=new Set(imp.map(x=>x.id)),now=Date.now();
+   imp.forEach(x=>{x.deleted=false;x.updated=now});
+   items.forEach(x=>{if(!x.deleted&&!ids.has(x.id))Object.assign(x,{deleted:true,title:'',intent:'',note:'',done:[],updated:now})});
+   items=imp.concat(items.filter(x=>!ids.has(x.id)));save();
   }catch(e){alert('Не вдалося прочитати файл резервної копії.')}};
   r.readAsText(f)};
  inp.click();
 }
 $('exp').onclick=exportData;$('imp').onclick=importData;
 
-render();
+/* ---------- синхронізація (Firebase Auth + Firestore, через REST) ---------- */
+let sync=null;try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'null')}catch(e){}
+const saveSync=()=>sync?localStorage.setItem(SYNC_KEY,JSON.stringify(sync)):localStorage.removeItem(SYNC_KEY);
+const enc=encodeURIComponent;
+function setStatus(m){['syncStatus','syncStatus2'].forEach(i=>{const e=$(i);if(e)e.textContent=m})}
+function authMsg(c){
+ c=String(c||'');
+ if(/INVALID_PASSWORD|INVALID_LOGIN|EMAIL_NOT_FOUND/.test(c))return'Невірна пошта чи пароль.';
+ if(/EMAIL_EXISTS/.test(c))return'Такий акаунт уже існує — натисніть «Увійти».';
+ if(/WEAK_PASSWORD/.test(c))return'Пароль має бути від 6 символів.';
+ if(/INVALID_EMAIL/.test(c))return'Некоректна пошта.';
+ if(/OPERATION_NOT_ALLOWED/.test(c))return'У Firebase не ввімкнено вхід за поштою й паролем.';
+ if(/API_KEY/.test(c))return'Невірний API key.';
+ return'Помилка входу: '+c;
+}
+async function authCall(up,apiKey,email,password){
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+(up?'signUp':'signInWithPassword')+'?key='+enc(apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+ const j=await r.json();if(!r.ok)throw new Error(authMsg(j.error&&j.error.message));return j;
+}
+async function token(){
+ if(sync.idToken&&sync.exp>Date.now()+60000)return sync.idToken;
+ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+enc(sync.apiKey),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+enc(sync.refreshToken)});
+ const j=await r.json();
+ if(!r.ok){const e=new Error('auth');e.auth=true;throw e}
+ sync.idToken=j.id_token;sync.refreshToken=j.refresh_token;sync.exp=Date.now()+Number(j.expires_in)*1000;saveSync();return sync.idToken;
+}
+const docUrl=()=>'https://firestore.googleapis.com/v1/projects/'+enc(sync.projectId)+'/databases/(default)/documents/users/'+enc(sync.uid);
+function merge(a,b){
+ const m=new Map();
+ a.concat(b).forEach(x=>{const o=m.get(x.id);if(!o||x.updated>o.updated)m.set(x.id,x)});
+ const lim=Date.now()-60*864e5;
+ return[...m.values()].filter(x=>!(x.deleted&&x.updated<lim)).sort((p,q)=>q.created<p.created?-1:q.created>p.created?1:0);
+}
+const sig=a=>JSON.stringify(a.map(norm).sort((p,q)=>p.id<q.id?-1:1));
+let syncing=false,again=false,timer=null;
+function scheduleSync(){if(!sync)return;clearTimeout(timer);timer=setTimeout(runSync,1200)}
+async function runSync(){
+ if(!sync)return;
+ if(syncing){again=true;return}
+ syncing=true;setStatus('Синхронізація…');
+ try{
+  const t=await token();
+  const r=await fetch(docUrl(),{headers:{Authorization:'Bearer '+t}});
+  let remote=[];
+  if(r.status===404){}
+  else if(r.ok){const j=await r.json(),str=j.fields&&j.fields.data&&j.fields.data.stringValue;remote=str?JSON.parse(str).map(norm):[]}
+  else throw new Error('HTTP '+r.status);
+  const merged=merge(items,remote);
+  if(sig(merged)!==sig(items)){items=merged;persist();render()}
+  if(sig(merged)!==sig(remote)){
+   const w=await fetch(docUrl()+'?updateMask.fieldPaths=data&updateMask.fieldPaths=updated',{method:'PATCH',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(merged)},updated:{integerValue:String(Date.now())}}})});
+   if(!w.ok)throw new Error('HTTP '+w.status);
+  }
+  setStatus('Синхронізовано о '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}));
+ }catch(e){
+  setStatus(e.auth?'Потрібно увійти знову (☁ Синхронізація)':'Немає зв’язку — дані збережено на пристрої');
+ }finally{syncing=false;if(again){again=false;runSync()}}
+}
+function showSync(){
+ const on=!!sync;
+ $('syncSetup').classList.toggle('hidden',on);$('syncConnected').classList.toggle('hidden',!on);
+ $('syncErr').textContent='';
+ if(on){$('connEmail').textContent=sync.email}
+ else{
+  $('apiKey').value=DEFAULT_CFG.apiKey;$('projectId').value=DEFAULT_CFG.projectId;$('password').value='';$('cfgCode').value='';
+  const last=localStorage.getItem('novena_last_email');if(last)$('email').value=last;
+ }
+}
+function openSync(){showSync();$('overlay').classList.remove('hidden');$('syncSheet').classList.remove('hidden')}
+async function connect(up){
+ const apiKey=$('apiKey').value.trim(),projectId=$('projectId').value.trim(),email=$('email').value.trim(),password=$('password').value;
+ if(!apiKey||!projectId||!email||!password){$('syncErr').textContent='Заповніть усі поля.';return}
+ $('syncErr').textContent='…';
+ try{
+  const j=await authCall(up,apiKey,email,password);
+  sync={apiKey,projectId,email,uid:j.localId,refreshToken:j.refreshToken,idToken:j.idToken,exp:Date.now()+Number(j.expiresIn)*1000};
+  saveSync();localStorage.setItem('novena_last_email',email);
+  closeSheet();runSync();
+ }catch(e){$('syncErr').textContent=e.message==='Failed to fetch'?'Немає зв’язку з Firebase.':e.message}
+}
+$('syncBtn').onclick=openSync;$('closeSync').onclick=closeSheet;
+$('signIn').onclick=()=>connect(false);$('signUp').onclick=()=>connect(true);
+$('syncNow').onclick=runSync;
+$('signOut').onclick=()=>{if(!confirm('Вийти? Дані на цьому пристрої залишаться.'))return;sync=null;saveSync();setStatus('Синхронізацію не налаштовано');showSync()};
+$('copyCode').onclick=async()=>{
+ const code=btoa(JSON.stringify({a:sync.apiKey,p:sync.projectId,e:sync.email}));
+ try{await navigator.clipboard.writeText(code);alert('Код скопійовано. Вставте його в полі «Код налаштування» на іншому пристрої.')}catch(e){prompt('Скопіюйте код:',code)}
+};
+$('cfgCode').oninput=()=>{try{const c=JSON.parse(atob($('cfgCode').value.trim()));$('apiKey').value=c.a||'';$('projectId').value=c.p||'';$('email').value=c.e||''}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)runSync()});
+window.addEventListener('online',runSync);
+setInterval(()=>{if(!document.hidden)runSync()},60000);
+setStatus(sync?'Синхронізація ввімкнена':'Синхронізацію не налаштовано');
+
+render();runSync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
