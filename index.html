@@ -75,6 +75,10 @@ input[readonly]{background:#f3f0e8;color:var(--muted)}
 details.libday{border-top:1px solid var(--line);padding:8px 0}
 details.libday summary{cursor:pointer;font-weight:600;font-size:14px}
 details.libday p{font-size:14px;margin:6px 0}
+.librow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:8px;text-align:left;font:inherit;font-weight:600;color:var(--ink)}
+.librow .ld{font-weight:500;font-size:13px;color:var(--muted);white-space:nowrap}
+.librow.pale{background:#faf8f2;color:#a9aea6;font-weight:500}
+.librow.pale .ld{color:#c3c7bf}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 </style>
 </head>
@@ -296,7 +300,7 @@ document.addEventListener('click',e=>{
  const g=k=>t.dataset[k];
  if(g('day')){viewDay[g('id')]=Number(g('day'));toggle(g('id'),Number(g('day')))}
  else if(g('pd')){const x=find(g('pd'));if(x){const cur=viewDay[x.id]||defaultView(x);viewDay[x.id]=Math.min(x.days,Math.max(1,cur+Number(g('dir'))));render()}}
- else if(g('libopen')){libView=g('libopen');renderLib()}
+ else if(g('libopen')){const c=catById(g('libopen'));if(c&&c.noText){closeSheet();openSheet(null,c.id)}else{libView=g('libopen');renderLib()}}
  else if(g('libstart')){closeSheet();openSheet(null,g('libstart'))}
  else if(g('today')){const x=find(g('today'));if(x)toggle(x.id,dayNo(x.start))}
  else if(g('close')){closeItem(g('close'))}
@@ -373,16 +377,13 @@ let libView=null;
 function openLib(){libView=null;renderLib();$('overlay').classList.remove('hidden');$('libSheet').classList.remove('hidden')}
 let libQ='';
 function libCard(c){
- const pill=c.noText?'Без тексту':c.days?c.days+' дн.':'Текст';
- return `<article class="novena"><div class="row"><h3>${esc(c.title)}</h3><span class="pill">${pill}</span></div>
-  <p class="muted" style="margin:6px 0">${esc(c.desc||'')}</p><div class="meta">${esc(c.church||'')}</div>
-  <div class="actions">${c.noText?'':`<button class="secondary small" data-libopen="${c.id}">${c.days?'Переглянути':'Читати'}</button>`}${c.days?`<button class="primary small" style="width:auto;margin:0" data-libstart="${c.id}">Розпочати</button>`:''}</div></article>`;
+ return `<button class="librow ${c.noText?'pale':''}" data-libopen="${c.id}"><span>${esc(c.title)}</span><span class="ld">${c.days?c.days+' дн.':'текст'}</span></button>`;
 }
 function renderLibList(){
  const q=libQ.trim().toLowerCase();
- const list=CATALOG.filter(c=>!q||(c.title+' '+(c.desc||'')).toLowerCase().includes(q));
+ const list=CATALOG.filter(c=>!q||c.title.toLowerCase().includes(q));
  const a=list.filter(c=>!c.noText),b=list.filter(c=>c.noText);
- $('libList').innerHTML=list.length?a.map(libCard).join('')+(b.length?`<h3 style="margin:16px 0 4px">Лише назви</h3><p class="muted" style="margin:0 0 10px">Тексти ще не додано: дев’ятницю можна розпочати й відмічати дні вручну.</p>`+b.map(libCard).join(''):''):'<p class="empty">Нічого не знайдено.</p>';
+ $('libList').innerHTML=list.length?a.concat(b).map(libCard).join(''):'<p class="empty">Нічого не знайдено.</p>';
 }
 function renderLib(){
  const b=$('libBody');$('libBack').classList.toggle('hidden',!libView);
