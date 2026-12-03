@@ -17,15 +17,15 @@ header{background:linear-gradient(145deg,#20392f,#456b55);color:#fff;padding:cal
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top{max-width:760px;margin:auto}
 .eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;opacity:.78}
-h1{font-family:Georgia,serif;font-weight:500;font-size:24px;line-height:1.15;margin:7px 0 0;text-transform:uppercase;letter-spacing:.06em}
+h1{font-weight:700;font-size:22px;line-height:1.2;margin:7px 0 0;text-transform:uppercase;letter-spacing:.05em}
 main{max-width:760px;margin:16px auto;padding:0 14px 40px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .stat,.panel,.novena{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .stat strong{display:block;font-size:25px;color:var(--green);font-weight:700}
 .stat span{font-size:11px;color:var(--muted);line-height:1.2;display:block}
 .panel{margin-top:12px}
-h2{font:500 20px Georgia,serif;margin:0}
-h3{font:500 18px Georgia,serif;margin:0}
+h2{margin:0;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
+h3{margin:0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.35}
 label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
 input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:var(--ink);font:inherit;outline:none}
 textarea{min-height:66px;resize:vertical}
@@ -34,7 +34,7 @@ button{border:0;border-radius:11px;padding:11px 14px;font:600 14px system-ui;cur
 .secondary{background:#edf1eb;color:var(--green)}
 .danger{background:#f7ece9;color:var(--red)}
 .small{padding:7px 10px;font-size:12px}
-.plus{width:42px;height:42px;border-radius:50%;padding:0;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:26px;line-height:1;flex:none}
+.plus{width:44px;height:44px;border-radius:13px;padding:0;background:#d4b068;border:0;color:#20392f;font-size:28px;font-weight:600;line-height:1;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .progress{height:9px;background:#e9e5da;border-radius:20px;overflow:hidden;margin:9px 0}
 .progress>div{height:100%;background:var(--gold);transition:width .2s}
 .muted{color:var(--muted);font-size:13px}
@@ -55,7 +55,7 @@ button{border:0;border-radius:11px;padding:11px 14px;font:600 14px system-ui;cur
 .collapsed .chev{transform:rotate(-90deg)}
 .empty{text-align:center;color:var(--muted);padding:18px 8px}
 details.archive{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
-details.archive summary{list-style:none;cursor:pointer;padding:14px;display:flex;justify-content:space-between;align-items:center;font:500 18px Georgia,serif}
+details.archive summary{list-style:none;cursor:pointer;padding:14px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 details.archive summary::-webkit-details-marker{display:none}
 details.archive[open] summary .chev{transform:rotate(90deg)}
 details.archive .inner{padding:0 12px 12px}
@@ -69,7 +69,7 @@ details.archive .novena{background:#fbf9f3}
 .hidden{display:none!important}
 input[readonly]{background:#f3f0e8;color:var(--muted)}
 .prayer{background:#faf6ec;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
-.prayer h4{margin:10px 0 6px;font:500 17px Georgia,serif}
+.prayer h4{margin:10px 0 6px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.4}
 .prayer p{margin:6px 0;font-size:15px;line-height:1.5}
 .prayer a,.libsrc a{color:var(--green)}
 details.libday{border-top:1px solid var(--line);padding:8px 0}
@@ -92,8 +92,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 </section>
 
 <section class="panel">
- <div class="row" style="margin-bottom:12px"><h2>Актуальні</h2><button class="secondary small" id="libBtn">📖 Бібліотека</button></div>
+ <h2 style="margin-bottom:12px">Актуальні</h2>
  <div id="activeArea"></div>
+ <button class="secondary" id="libBtn" style="width:100%;margin-top:12px">📖 Бібліотека дев’ятниць</button>
 </section>
 
 <details class="archive" id="archive">
@@ -164,13 +165,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 </div>
 
 <script src="novenas.js"></script>
+<script src="novenas-user.js" onerror="void 0"></script>
+<script src="novenas-extra.js" onerror="void 0"></script>
 <script>
 const KEY='novena_tracker_v2',OLD='pompeian_novena_tracker_v1',UIKEY='novena_ui_v1',SYNC_KEY='novena_sync_v1';
 /* За бажання впишіть сюди дані Firebase один раз — тоді на інших пристроях потрібні лише пошта й пароль */
 const DEFAULT_CFG={apiKey:'',projectId:''};
-const CATALOG=window.CATALOG||[];
+const CATALOG=(window.CATALOG||[]).concat(window.CATALOG_USER||[],window.CATALOG_EXTRA||[]);
 const catById=id=>CATALOG.find(c=>c.id===id);
-const catOf=x=>CATALOG.find(c=>c.id===x.preset&&c.days===x.days);
+const catOf=x=>CATALOG.find(c=>c.id===x.preset&&c.days===x.days&&!c.noText);
 const catDay=(c,n)=>c.items?c.items[n-1]:c.gen(n);
 const PRESETS={
  pompeian:{name:"Помпейська дев'ятниця",days:54},
@@ -228,13 +231,15 @@ function defaultView(x){
  const t=dayNo(x.start);if(t<1)return 1;if(t<=x.days)return t;
  for(let d=1;d<=x.days;d++)if(!x.done.includes(d))return d;return x.days;
 }
+const pre=c=>(c.extra&&c.intro?[c.intro]:[]).concat(c.pre||[]);
 function prayerPanel(x){
  const c=catOf(x);if(!c)return'';
  const n=Math.min(Math.max(viewDay[x.id]||defaultView(x),1),x.days),it=catDay(c,n),dn=x.done.includes(n),today=dayNo(x.start);
  return `<div class="prayer"><div class="row"><button class="secondary small" data-pd="${x.id}" data-dir="-1" ${n<=1?'disabled':''}>‹</button><strong>${n===today?'Сьогодні · ':''}День ${n} з ${x.days}</strong><button class="secondary small" data-pd="${x.id}" data-dir="1" ${n>=x.days?'disabled':''}>›</button></div>
  <h4>${esc(it.t)}</h4>${it.p.map(q=>`<p>${esc(q)}</p>`).join('')}
+ ${pre(c).length?`<details class="libday"><summary>Вступ і щоденні молитви</summary>${pre(c).map(q=>`<p>${esc(q)}</p>`).join('')}</details>`:''}
  <button class="${dn?'secondary':'primary'}" style="width:100%;margin-top:12px" data-id="${x.id}" data-day="${n}">${dn?'✓ Помолився — скасувати':'Помолився ✓'}</button>
- <div class="meta" style="margin-top:8px">Тексти коротко укладено за темою дня. Повний текст: <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.name)} ↗</a></div></div>`;
+ <div class="meta" style="margin-top:8px">${c.extra?'Текст зі збірки.':'Тексти коротко укладено за темою дня.'} ${c.source&&c.source.url?`Повний текст: <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.name)} ↗</a>`:''}</div></div>`;
 }
 function card(x,archived){
  const st=status(x),pct=Math.round(x.done.length/x.days*100),end=addDays(x.start,x.days-1);
@@ -250,11 +255,12 @@ function card(x,archived){
  <div class="progress"><div style="width:${pct}%"></div></div>`;
  if(!archived&&!isCol){
   const ph=inRange?phase(x,today):'';
-  h+=`<div class="row"><span class="muted">${today<1?'Ще не розпочато':today>x.days?'Термін за планом минув':'Сьогодні день '+today}</span><span class="muted">${ph}</span></div>${prayerPanel(x)}
+  h+=`<div class="row"><span class="muted">${today<1?'Ще не розпочато':today>x.days?'Термін за планом минув':'Сьогодні день '+today}</span><span class="muted">${ph}</span></div>
   <div class="daygrid">`;
   for(let d=1;d<=x.days;d++)h+=`<button class="day ${x.done.includes(d)?'done':''} ${d===today?'today':''}" data-id="${x.id}" data-day="${d}" aria-label="День ${d}">${d}</button>`;
   h+=`</div>`;
   if(x.preset==='pompeian'&&x.days===54)h+=`<div class="muted">Дні 1–27 — прохальна частина, 28–54 — подячна.</div>`;
+  h+=prayerPanel(x);
   h+=`<div class="actions">`;
   if(inRange&&!catOf(x)){
    const dn=x.done.includes(today);
@@ -319,13 +325,13 @@ function setPreset(p,fill){
  if(p!=='custom'&&!catById(p))p='custom';
  preset=p;const c=catById(p);
  document.querySelectorAll('.chip').forEach(e=>e.classList.toggle('on',e.dataset.preset===p));
- $('days').readOnly=!!c;
- $('catInfo').textContent=c?c.church+' · '+c.days+' дн. Молитви кожного дня підставляться автоматично.':'Власна дев’ятниця без готових текстів: назву й тривалість задаєте самі.';
+ $('days').readOnly=!!c&&!c.noText;
+ $('catInfo').textContent=c?(c.noText?'Назва зі списку: готових молитов поки немає, дні відмічаються вручну.':c.church+' · '+c.days+' дн. Молитви кожного дня підставляться автоматично.'):'Власна дев’ятниця без готових текстів: назву й тривалість задаєте самі.';
  if(fill){$('title').value=c?c.title:'';$('days').value=c?c.days:9}
 }
 (function(){
  const w=$('chips');
- CATALOG.concat([{id:'custom',short:'Власна'}]).forEach(c=>{
+ CATALOG.filter(c=>!c.extra).concat([{id:'custom',short:'Власна'}]).forEach(c=>{
   const b=document.createElement('button');b.className='chip';b.dataset.preset=c.id;
   b.textContent=c.id==='custom'?'Власна':c.short+' · '+c.days;
   b.onclick=()=>{setPreset(c.id,true);if(c.id==='custom')$('title').focus()};
@@ -365,22 +371,36 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 /* бібліотека */
 let libView=null;
 function openLib(){libView=null;renderLib();$('overlay').classList.remove('hidden');$('libSheet').classList.remove('hidden')}
+let libQ='';
+function libCard(c){
+ const pill=c.noText?'Без тексту':c.days?c.days+' дн.':'Текст';
+ return `<article class="novena"><div class="row"><h3>${esc(c.title)}</h3><span class="pill">${pill}</span></div>
+  <p class="muted" style="margin:6px 0">${esc(c.desc||'')}</p><div class="meta">${esc(c.church||'')}</div>
+  <div class="actions">${c.noText?'':`<button class="secondary small" data-libopen="${c.id}">${c.days?'Переглянути':'Читати'}</button>`}${c.days?`<button class="primary small" style="width:auto;margin:0" data-libstart="${c.id}">Розпочати</button>`:''}</div></article>`;
+}
+function renderLibList(){
+ const q=libQ.trim().toLowerCase();
+ const list=CATALOG.filter(c=>!q||(c.title+' '+(c.desc||'')).toLowerCase().includes(q));
+ const a=list.filter(c=>!c.noText),b=list.filter(c=>c.noText);
+ $('libList').innerHTML=list.length?a.map(libCard).join('')+(b.length?`<h3 style="margin:16px 0 4px">Лише назви</h3><p class="muted" style="margin:0 0 10px">Тексти ще не додано: дев’ятницю можна розпочати й відмічати дні вручну.</p>`+b.map(libCard).join(''):''):'<p class="empty">Нічого не знайдено.</p>';
+}
 function renderLib(){
  const b=$('libBody');$('libBack').classList.toggle('hidden',!libView);
  if(!libView){
-  b.innerHTML=CATALOG.length?CATALOG.map(c=>`<article class="novena"><div class="row"><h3>${esc(c.title)}</h3><span class="pill">${esc(c.church)}</span></div>
-   <p class="muted" style="margin:6px 0">${esc(c.desc)}</p><div class="meta">${c.days} дн.</div>
-   <div class="actions"><button class="secondary small" data-libopen="${c.id}">Переглянути</button><button class="primary small" style="width:auto;margin:0" data-libstart="${c.id}">Розпочати</button></div></article>`).join(''):'<p class="empty">Бібліотека порожня.</p>';
-  return;
+  b.innerHTML=(CATALOG.length>6?'<input id="libQ" placeholder="Пошук за назвою..." autocomplete="off" style="margin-bottom:10px">':'')+'<div id="libList"></div>';
+  const qi=$('libQ');if(qi){qi.value=libQ;qi.oninput=()=>{libQ=qi.value;renderLibList()}}
+  renderLibList();return;
  }
  const c=catById(libView);if(!c){libView=null;return renderLib()}
  const list=c.samples||Array.from({length:c.days},(_,i)=>i+1);
- b.innerHTML=`<div class="row"><h3>${esc(c.title)}</h3><span class="pill">${esc(c.church)}</span></div>
-  <p class="muted">${esc(c.desc)}</p><p style="font-size:14px">${esc(c.intro)}</p>
-  <p class="muted libsrc">Джерело (повний текст): <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.name)} ↗</a></p>
+ const src=c.source&&c.source.url?`<p class="muted libsrc">Джерело: <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.name)} ↗</a></p>`:'';
+ b.innerHTML=`<div class="row"><h3>${esc(c.title)}</h3><span class="pill">${esc(c.church||'')}</span></div>
+  <p class="muted">${esc(c.desc||'')}</p>${c.intro?`<p style="font-size:14px">${esc(c.intro)}</p>`:''}${src}
+  ${c.days?'':(c.text||[]).map(q=>`<p style="font-size:14px">${esc(q)}</p>`).join('')}
+  ${pre(c).length?`<details class="libday"><summary>Вступ і щоденні молитви</summary>${pre(c).map(q=>`<p>${esc(q)}</p>`).join('')}</details>`:''}
   ${c.samples?'<p class="muted">Показано приклади днів; решта — за тією ж схемою.</p>':''}
-  ${list.map(n=>{const it=catDay(c,n);return `<details class="libday"><summary>День ${n} · ${esc(it.t)}</summary>${it.p.map(q=>`<p>${esc(q)}</p>`).join('')}</details>`}).join('')}
-  <button class="primary" data-libstart="${c.id}">Розпочати цю дев’ятницю</button>`;
+  ${c.days?list.map(n=>{const it=catDay(c,n);return `<details class="libday"><summary>День ${n} · ${esc(it.t)}</summary>${it.p.map(q=>`<p>${esc(q)}</p>`).join('')}</details>`}).join(''):''}
+  ${c.days?`<button class="primary" data-libstart="${c.id}">Розпочати цю дев’ятницю</button>`:''}`;
  b.scrollTop=0;
 }
 $('libBtn').onclick=openLib;$('closeLib').onclick=closeSheet;
