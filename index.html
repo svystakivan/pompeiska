@@ -88,6 +88,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .remrow label{margin:0;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:10px}
 .remrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 .remrow input[type=time]{width:auto}
+.pray{padding:16px 2px 6px;border-top:1px solid var(--line)}
+.pray:first-of-type{border-top:0}
+.pray h4{margin:0 0 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);line-height:1.4}
+.pray p{margin:0 0 10px;font-size:15.5px;line-height:1.65}
+.pray p.note,.pr-intro{font-size:13px;line-height:1.5;color:var(--muted)}
+.pray p.note{margin-top:-2px}
+.pr-intro{border-left:3px solid var(--gold);padding:2px 0 2px 11px;margin:6px 0 4px;font-style:italic}
+.pray em,.pr-intro em{font-style:italic}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 </style>
 </head>
@@ -564,8 +572,13 @@ setStatus(sync?'Синхронізація ввімкнена':'Синхроні
 /* ---------- щоденні молитви та літургія ---------- */
 const PR=window.PRAYERS||{};
 let dailyTab=localStorage.getItem('novena_tab')==='evening'?'evening':'morning';
-function prayerList(arr,empty){
- return arr&&arr.length?arr.map(it=>`<details class="libday"><summary>${esc(it.t)}</summary>${(it.p||[]).map(q=>`<p>${esc(q)}</p>`).join('')}</details>`).join(''):`<p class="empty">${empty}</p>`;
+const rich=q=>esc(q).replace(/\*([^*]+)\*/g,'<em>$1</em>');
+const isNote=q=>/^\*.+\*\.?$/.test(q);
+function prayerList(sec,empty){
+ const items=Array.isArray(sec)?sec:(sec&&sec.items)||[],intro=(!Array.isArray(sec)&&sec&&sec.intro)||[];
+ if(!items.length)return `<p class="empty">${empty}</p>`;
+ return intro.map(q=>`<div class="pr-intro">${rich(q.replace(/^\*+|\*+$/g,''))}</div>`).join('')+
+  items.map(it=>`<div class="pray"><h4>${esc(it.t)}</h4>${(it.p||[]).map(q=>`<p${isNote(q)?' class="note"':''}>${rich(q)}</p>`).join('')}</div>`).join('');
 }
 function renderDaily(){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===dailyTab));
