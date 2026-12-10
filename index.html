@@ -94,6 +94,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pray p{margin:0 0 10px;font-size:calc(15.5px*var(--ps,1));line-height:1.65}
 .pray p.note,.pr-intro{font-size:calc(13px*var(--ps,1));line-height:1.5;color:var(--muted)}
 .pray p.note{margin-top:-2px}
+.pray p.sub{font-weight:700;color:var(--green);font-size:calc(14px*var(--ps,1));margin:16px 0 6px;letter-spacing:.02em}
+.pray strong{font-weight:700}
 .pr-intro{border-left:3px solid var(--gold);padding:2px 0 2px 11px;margin:6px 0 4px;font-style:italic}
 .pray em,.pr-intro em{font-style:italic}
 .fsbar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:8px 0 2px}
@@ -113,7 +115,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
 <details class="archive" id="daily" style="margin-top:0;margin-bottom:12px">
  <summary><span><span class="chev">▸</span>Щоденні молитви</span></summary>
  <div class="inner">
-  <div class="tabs" style="margin-top:2px"><button class="tab on" data-tab="morning">Ранішні</button><button class="tab" data-tab="evening">Вечірні</button></div>
+  <div class="tabs" style="margin-top:2px"><button class="tab on" data-tab="morning">Ранішні</button><button class="tab" data-tab="evening">Вечірні</button><button class="tab" data-tab="other">Інші</button></div>
   <div class="fsbar"><span>Розмір тексту</span><button data-fs="-1" aria-label="Зменшити шрифт"><small>А</small>−</button><button data-fs="1" aria-label="Збільшити шрифт">А+</button></div>
   <div id="dailyBody"></div>
  </div>
@@ -154,7 +156,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
  <button class="secondary small" id="exp">Експорт копії</button>
  <button class="secondary small" id="imp">Імпорт копії</button>
 </div>
-<footer><div id="syncStatus">Синхронізацію не налаштовано</div>Без синхронізації дані зберігаються лише на цьому пристрої — робіть експорт перед видаленням застосунку.<div style="margin-top:6px;opacity:.7">Версія 17</div></footer>
+<footer><div id="syncStatus">Синхронізацію не налаштовано</div>Без синхронізації дані зберігаються лише на цьому пристрої — робіть експорт перед видаленням застосунку.<div style="margin-top:6px;opacity:.7">Версія 20</div></footer>
 </main>
 
 <div class="overlay hidden" id="overlay"></div>
@@ -220,10 +222,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
  <button class="secondary" id="remTest" style="width:100%">Надіслати тестове сповіщення</button>
 </div>
 
-<script src="prayers.js?v=17"></script>
-<script src="novenas.js?v=17"></script>
-<script src="novenas-user.js?v=17" onerror="void 0"></script>
-<script src="novenas-extra.js?v=17" onerror="void 0"></script>
+<script src="prayers.js?v=20"></script>
+<script src="novenas.js?v=20"></script>
+<script src="novenas-user.js?v=20" onerror="void 0"></script>
+<script src="novenas-extra.js?v=20" onerror="void 0"></script>
 <script>
 const KEY='novena_tracker_v2',OLD='pompeian_novena_tracker_v1',UIKEY='novena_ui_v1',SYNC_KEY='novena_sync_v1';
 /* За бажання впишіть сюди дані Firebase один раз — тоді на інших пристроях потрібні лише пошта й пароль */
@@ -352,7 +354,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-fold]');if(!t)return;
  const g=k=>t.dataset[k];
  if(g('fs')){setFs(FS+Number(g('fs')))}
- else if(g('tab')){dailyTab=g('tab');localStorage.setItem('novena_tab',dailyTab);renderDaily()}
+ else if(g('tab')){dailyTab=g('tab');renderDaily()}
  else if(g('day')){viewDay[g('id')]=Number(g('day'));toggle(g('id'),Number(g('day')))}
  else if(g('pd')){const x=find(g('pd'));if(x){const cur=viewDay[x.id]||defaultView(x);viewDay[x.id]=Math.min(x.days,Math.max(1,cur+Number(g('dir'))));render()}}
  else if(g('libopen')){const c=catById(g('libopen'));if(c&&c.noText){closeSheet();openSheet(null,c.id)}else{libView=g('libopen');renderLib()}}
@@ -588,19 +590,30 @@ function setFs(i){
  document.querySelectorAll('[data-fs="-1"]').forEach(b=>b.disabled=FS<=0);
  document.querySelectorAll('[data-fs="1"]').forEach(b=>b.disabled=FS>=SCALES.length-1);
 }
-let dailyTab=localStorage.getItem('novena_tab')==='evening'?'evening':'morning';
-const rich=q=>esc(q).replace(/\*([^*]+)\*/g,'<em>$1</em>');
-const isNote=q=>/^\*.+\*\.?$/.test(q);
+const timeTab=()=>{const h=new Date().getHours();return h>=3&&h<12?'morning':'evening'};   // 03:00–12:00 — ранішні, далі — вечірні
+let dailyTab=timeTab();
+function rich(q){
+ let bold=false,ital=false,out='',buf='';
+ const flush=()=>{if(!buf)return;let h=buf;if(ital)h=`<em>${h}</em>`;if(bold)h=`<strong>${h}</strong>`;out+=h;buf=''};
+ esc(q).split(/(\*{1,3})/).forEach(t=>{
+  if(/^\*{1,3}$/.test(t)){flush();if(t.length===3){bold=!bold;ital=!ital}else if(t.length===2)bold=!bold;else ital=!ital}
+  else buf+=t;
+ });
+ flush();return out;
+}
+const isNote=q=>/^\*(?!\*).*\*\.?$/.test(q);
+const isSub=q=>/^\*\*(?!\*)[^*]{1,70}\*\*$/.test(q);
 function prayerList(sec,empty){
  const items=Array.isArray(sec)?sec:(sec&&sec.items)||[],intro=(!Array.isArray(sec)&&sec&&sec.intro)||[];
  if(!items.length)return `<p class="empty">${empty}</p>`;
  return intro.map(q=>`<div class="pr-intro">${rich(q.replace(/^\*+|\*+$/g,''))}</div>`).join('')+
-  items.map(it=>`<div class="pray"><h4>${esc(it.t)}</h4>${(it.p||[]).map(q=>`<p${isNote(q)?' class="note"':''}>${rich(q)}</p>`).join('')}</div>`).join('');
+  items.map(it=>`<div class="pray"><h4>${esc(it.t)}</h4>${(it.p||[]).map(q=>`<p${isNote(q)?' class="note"':isSub(q)?' class="sub"':''}>${rich(q)}</p>`).join('')}</div>`).join('');
 }
 function renderDaily(){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===dailyTab));
  const missing=!window.PRAYERS;
- $('dailyBody').innerHTML=prayerList(PR[dailyTab],missing?'Файл prayers.js не завантажено. Перевірте, що він є на хостингу поруч з index.html.':dailyTab==='morning'?'Ранішні молитви: тексти ще не додано.':'Вечірні молитви: тексти ще не додано.');
+ const EMPTY={morning:'Ранішні молитви: тексти ще не додано.',evening:'Вечірні молитви: тексти ще не додано.',other:'Інші молитви: тексти ще не додано.'};
+ $('dailyBody').innerHTML=prayerList(PR[dailyTab],missing?'Файл prayers.js не завантажено. Перевірте, що він є на хостингу поруч з index.html.':EMPTY[dailyTab]);
  $('liturgyBody').innerHTML=prayerList(PR.liturgy,'Свята літургія: тексти ще не додано.');
 }
 
@@ -699,6 +712,7 @@ $('remTest').onclick=async()=>{
  remStatus();
 };
 
+$('daily').addEventListener('toggle',()=>{if($('daily').open){dailyTab=timeTab();renderDaily()}});
 setFs(FS);render();renderDaily();planReminders();runSync();
 if('serviceWorker' in navigator){
  const had=!!navigator.serviceWorker.controller;

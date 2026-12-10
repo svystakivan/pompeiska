@@ -1,4 +1,4 @@
-const C='novena-v17',F=['./','./index.html','./novenas.js?v=17','./prayers.js?v=17','./novenas-user.js?v=17','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
+const C='novena-v20',F=['./','./index.html','./novenas.js?v=20','./prayers.js?v=20','./novenas-user.js?v=20','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
